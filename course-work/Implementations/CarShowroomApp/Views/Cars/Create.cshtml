@@ -1,0 +1,60 @@
+﻿@model CarShowroomApp.Models.Car
+@{
+    ViewData["Title"] = "Добавяне на автомобил";
+}
+
+<h2>Добавяне на нов автомобил</h2>
+
+<form asp-controller="Cars" asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-2">
+        <label asp-for="ShowroomId" class="form-label">Автосалон</label>
+        <select asp-for="ShowroomId" asp-items="ViewBag.ShowroomId" class="form-select"></select>
+        <span asp-validation-for="ShowroomId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Vin" class="form-label">VIN номер</label>
+        <input asp-for="Vin" class="form-control" maxlength="17" />
+        <span asp-validation-for="Vin" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="MakeAndModel" class="form-label">Марка и модел</label>
+        <input asp-for="MakeAndModel" class="form-control" maxlength="120" />
+        <span asp-validation-for="MakeAndModel" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Color" class="form-label">Цвят</label>
+        <input asp-for="Color" class="form-control" maxlength="40" />
+        <span asp-validation-for="Color" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Price" class="form-label">Цена (лв.)</label>
+        <input asp-for="Price" type="number" step="0.01" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="MileageKm" class="form-label">Пробег (км)</label>
+        <input asp-for="MileageKm" type="number" class="form-control" />
+        <span asp-validation-for="MileageKm" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ManufacturedDate" class="form-label">Дата на производство</label>
+        <input asp-for="ManufacturedDate" type="date" class="form-control" />
+        <span asp-validation-for="ManufacturedDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Създай автомобил</button>
+    <a asp-controller="Cars" asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

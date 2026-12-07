@@ -1,0 +1,101 @@
+﻿@model CarShowroomApp.ViewModels.CarListViewModel
+@{
+    ViewData["Title"] = "Автомобили в наличност";
+}
+
+<h2>Автомобили в наличност (Ниво на достъп: @Model.AccessLevel)</h2>
+
+@if (Model.AccessLevel == 2)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-success">+ Добави нов автомобил</a>
+        <a asp-controller="Users" asp-action="Index" class="btn btn-outline-dark">Управление на роли</a>
+    </p>
+}
+
+@if (Model.AccessLevel >= 1)
+{
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="searchText" value="@Model.SearchText" class="form-control" placeholder="Търси по марка/модел или VIN..." />
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="100" name="maxPrice" value="@Model.MaxPrice" class="form-control" placeholder="Макс. цена (лв.)" />
+        </div>
+        <div class="col-md-3">
+            <select name="sortBy" class="form-select">
+                <option value="Price" selected="@(Model.SortBy == "Price")">Сортирай по цена</option>
+                <option value="MakeAndModel" selected="@(Model.SortBy == "MakeAndModel")">Сортирай по марка</option>
+                <option value="MileageKm" selected="@(Model.SortBy == "MileageKm")">Сортирай по пробег</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Търси</button>
+        </div>
+    </form>
+}
+else
+{
+    <div class="alert alert-info">
+        Влезте в профила си (Ниво 1), за да използвате търсене, сортиране и странициране.
+    </div>
+}
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>VIN</th>
+            <th>Марка и модел</th>
+            <th>Автосалон</th>
+            <th>Цвят</th>
+            <th>Пробег (км)</th>
+            <th>Цена (лв.)</th>
+            @if (Model.AccessLevel == 2)
+            {
+                <th>Действия</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var car in Model.Cars)
+        {
+            <tr>
+                <td>@car.Vin</td>
+                <td>@car.MakeAndModel</td>
+                <td>@car.Showroom?.Name</td>
+                <td>@car.Color</td>
+                <td>@car.MileageKm</td>
+                <td>@car.Price.ToString("F2")</td>
+                @if (Model.AccessLevel == 2)
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@car.Id" class="btn btn-sm btn-warning">Редакция</a>
+                        <form asp-action="Delete" asp-route-id="@car.Id" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Изтриване?');">Изтрий</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (Model.AccessLevel >= 1 && Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@i"
+                       asp-route-searchText="@Model.SearchText"
+                       asp-route-maxPrice="@Model.MaxPrice"
+                       asp-route-sortBy="@Model.SortBy">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

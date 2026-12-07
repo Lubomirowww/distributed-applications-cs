@@ -1,0 +1,33 @@
+﻿@model IEnumerable<CarShowroomApp.Controllers.UserRoleItem>
+
+<h2>Управление на права (Ниво 2 - Администратор)</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Потребител</th>
+            <th>Текуща роля</th>
+            <th>Промяна на права</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td><strong>@u.Role</strong></td>
+                <td>
+                    <form asp-action="ChangeRole" method="post" class="d-flex gap-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@u.UserId" />
+                        <select name="role" class="form-select w-auto">
+                            <option value="User" selected="@(u.Role == "User")">Ниво 1 - User</option>
+                            <option value="Admin" selected="@(u.Role == "Admin")">Ниво 2 - Admin</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Запази</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
